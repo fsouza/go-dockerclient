@@ -189,10 +189,10 @@ func parseDockerConfig(r io.Reader) (map[string]dockerConfig, error) {
 	confsWrapper := struct {
 		Auths map[string]dockerConfig `json:"auths"`
 	}{}
-	if err := json.Unmarshal(byteData, &confsWrapper); err == nil {
-		if len(confsWrapper.Auths) > 0 {
-			return confsWrapper.Auths, nil
-		}
+	// An "auths" object marks the config.json format, even when it is empty
+	// (as Docker writes it before the first login or after a logout).
+	if err := json.Unmarshal(byteData, &confsWrapper); err == nil && confsWrapper.Auths != nil {
+		return confsWrapper.Auths, nil
 	}
 
 	var confs map[string]dockerConfig
