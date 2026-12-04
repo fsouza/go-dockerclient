@@ -166,6 +166,19 @@ func TestAuthMixedWithKeyChain(t *testing.T) {
 	}
 }
 
+func TestAuthEmptyAuthsWithOtherFields(t *testing.T) {
+	t.Parallel()
+	// Written by Docker Desktop before the first login, and by docker logout.
+	read := strings.NewReader(`{"auths":{},"credsStore":"desktop","currentContext":"desktop-linux"}`)
+	ac, err := NewAuthConfigurations(read)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ac.Configs) != 0 {
+		t.Errorf("NewAuthConfigurations: expected no configs, got %#v", ac.Configs)
+	}
+}
+
 func TestAuthAndOtherFields(t *testing.T) {
 	t.Parallel()
 	auth := base64.StdEncoding.EncodeToString([]byte("user:pass"))
